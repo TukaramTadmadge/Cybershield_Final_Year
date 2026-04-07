@@ -1,0 +1,13 @@
+Flask
+flask-cors
+numpy
+matplotlib
+requests
+pymongo
+python-dotenv
+tldextract
+whois
+beautifulsoup4
+reportlab
+shap
+gunicorn

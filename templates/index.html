@@ -1,0 +1,2278 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberShield+ — Phishing Detection & Protection</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ===== VARIABLES ===== */
+    :root {
+      --bg: #0f1724;
+      --card: rgba(17, 27, 44, 0.85);
+      --muted: #a0aec0;
+      --accent: #00ffe1;
+      --accent-2: #3bd0ff;
+      --radius: 16px;
+      --shadow: 0 12px 30px rgba(2, 6, 23, 0.8);
+      --hover-shadow: 0 12px 40px rgba(0, 255, 225, 0.3);
+      font-family: "Poppins", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: #e6eef6;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+      transition: 0.3s;
+    }
+
+    /* ===== NAVBAR ===== */
+    header.navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background: rgba(11, 18, 32, 0.9);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 22px;
+      color: var(--accent);
+      letter-spacing: 1px;
+    }
+
+    .logo img {
+      height: 32px;
+      transition: transform 0.3s;
+    }
+
+    .logo img:hover {
+      transform: rotate(20deg);
+    }
+
+    nav.links {
+      display: flex;
+      gap: 24px;
+    }
+
+    nav.links a {
+      color: var(--muted);
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+
+    nav.links a:hover {
+      color: var(--accent);
+      background: rgba(0, 255, 225, 0.1);
+    }
+
+    /* ===== HERO SECTION ===== */
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 120px 24px;
+      transition: all 0.3s ease;
+    }
+
+    .home {
+      display: grid;
+      grid-template-columns: 1fr 500px;
+      gap: 50px;
+      align-items: center;
+    }
+
+    .home h1 {
+      font-size: 44px;
+      line-height: 1.2;
+      margin-bottom: 18px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .home p {
+      color: var(--muted);
+      margin-bottom: 30px;
+      max-width: 65ch;
+    }
+
+    .btn-home {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: #001317;
+      padding: 14px 28px;
+      border-radius: var(--radius);
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-home:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--hover-shadow);
+    }
+
+    /* URL Input */
+    .url-input-container {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+      opacity: 0;
+      transform: scale(0.95);
+      transition: 0.3s;
+      height: 0;
+      overflow: hidden;
+    }
+
+    .url-input-container.active {
+      opacity: 1;
+      transform: scale(1);
+      height: auto;
+    }
+
+    .url-input-container input {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: #122135;
+      color: #e6eef6;
+      transition: 0.3s;
+    }
+
+    .url-input-container input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 12px rgba(0, 255, 225, 0.3);
+      outline: none;
+    }
+
+    .submit-btn {
+      padding: 12px 22px;
+      border-radius: var(--radius);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Hero Image */
+    .home .img-mock {
+      height: 320px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01));
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: var(--muted);
+      border: 1px dashed rgba(255, 255, 255, 0.08);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .home .img-mock:hover {
+      transform: scale(1.03);
+      box-shadow: var(--hover-shadow);
+    }
+
+    .home .img-mock img {
+      height: 55vh;
+      width: auto;
+      border-radius: var(--radius);
+      transition: transform 0.3s;
+    }
+
+    .home .img-mock img:hover {
+      transform: scale(1.05) rotate(-2deg);
+    }
+
+    /* ===== STATISTICS ===== */
+    .stats {
+      display: flex;
+      justify-content: space-around;
+      margin: 20px 0;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .stat {
+      background: var(--card);
+      padding: 30px 25px;
+      border-radius: var(--radius);
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: 0.3s;
+      min-width: 200px;
+    }
+
+    .stat h3 {
+      font-size: 32px;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .stat p {
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .stat:hover {
+      transform: translateY(-5px) scale(1.03);
+      box-shadow: var(--hover-shadow);
+    }
+
+    /* ===== OVERVIEW / ATTACKS ===== */
+    .overview h2,
+    .features h2,
+    .faq h2 {
+      text-align: center;
+      font-size: 30px;
+      margin-bottom: 50px;
+      color: var(--accent);
+    }
+
+    .attack-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border-radius: 40px;
+      padding: 28px 32px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      margin-bottom: 40px;
+      transition: all 0.3s;
+      box-shadow: var(--shadow);
+    }
+
+    .attack-item:hover {
+      transform: translateY(-5px) scale(1.02);
+      box-shadow: var(--hover-shadow);
+    }
+
+    .attack-item:nth-child(even) {
+      flex-direction: row-reverse;
+    }
+
+    .attack-text h4 {
+      color: var(--accent-2);
+      margin-bottom: 12px;
+      font-size: 22px;
+    }
+
+    .attack-text p {
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .attack-img img {
+      width: 240px;
+      border-radius: 24px;
+      transition: transform 0.3s;
+    }
+
+    .attack-img img:hover {
+      transform: scale(1.05) rotate(-3deg);
+    }
+
+    /* ===== FEATURES ===== */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 28px;
+    }
+
+    .feature {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 28px 22px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .feature:hover {
+      transform: translateY(-5px) scale(1.02);
+      box-shadow: var(--hover-shadow);
+    }
+
+    .feature h4 {
+      color: var(--accent);
+      margin-bottom: 12px;
+      font-size: 20px;
+    }
+
+    .feature p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* ===== FAQ ===== */
+    .faq-item {
+      max-width: 800px;
+      margin: 12px auto;
+      background: var(--card);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+
+    .faq-item input {
+      display: none;
+    }
+
+    .faq-item label {
+      display: flex;
+      justify-content: space-between;
+      padding: 20px;
+      cursor: pointer;
+      font-weight: 600;
+      color: #e6eef6;
+      transition: background 0.3s;
+    }
+
+    .faq-item label:hover {
+      background: rgba(0, 255, 225, 0.05);
+    }
+
+    .faq-item .toggle {
+      font-weight: 700;
+      transition: transform 0.3s;
+    }
+
+    .faq-item input:checked+label .toggle {
+      transform: rotate(45deg);
+      color: var(--accent-2);
+    }
+
+    .faq-item .answer {
+      max-height: 0;
+      overflow: hidden;
+      padding: 0 20px;
+      color: var(--muted);
+      font-size: 14px;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+    }
+
+    .faq-item input:checked+label+.answer {
+      max-height: 250px;
+      padding: 15px 20px;
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      margin-top: 100px;
+      padding: 50px 20px;
+      background: var(--card);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      text-align: center;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+      box-shadow: var(--shadow);
+    }
+
+    /* ===== MEDIA ===== */
+    @media (max-width:900px) {
+      .home {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+
+      .attack-item {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .attack-item:nth-child(even) {
+        flex-direction: column;
+      }
+
+      .home .img-mock img {
+        width: 100%;
+        height: auto;
+      }
+
+      .stats {
+        flex-direction: column;
+      }
+    }
+
+
+    /* ===== URL CHECK SECTION ===== */
+    /* ===== URL CHECK SECTION (Updated Professional Style) ===== */
+    .url-check {
+      position: relative;
+      background: url('https://images.unsplash.com/photo-1633265486064-086b219458ec?auto=format&fit=crop&w=1500&q=80') center/cover no-repeat;
+      border-radius: var(--radius);
+      margin: 100px auto;
+      max-width: 950px;
+      box-shadow: 0 0 25px rgba(0, 255, 225, 0.15);
+      overflow: hidden;
+    }
+
+    .url-check .overlay {
+      background: rgba(5, 15, 30, 0.85);
+      padding: 80px 40px;
+      border-radius: var(--radius);
+      text-align: center;
+    }
+
+    .url-check h2 {
+      color: var(--accent);
+      font-size: 34px;
+      margin-bottom: 10px;
+      text-shadow: 0 0 8px rgba(0, 255, 255, 0.4);
+    }
+
+    .url-check .subtitle {
+      color: var(--muted);
+      font-size: 16px;
+      margin-bottom: 35px;
+    }
+
+    .url-check-box {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 25px;
+    }
+
+    .url-check-box input {
+      width: 60%;
+      min-width: 260px;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.05);
+      color: #e6eef6;
+      font-size: 15px;
+      transition: 0.3s;
+      backdrop-filter: blur(6px);
+    }
+
+    .url-check-box input:focus {
+      border-color: var(--accent);
+      outline: none;
+      box-shadow: 0 0 12px rgba(0, 255, 225, 0.4);
+    }
+
+    .url-check-box button {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      border: none;
+      color: #001317;
+      font-weight: 700;
+      border-radius: var(--radius);
+      padding: 14px 28px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .url-check-box button:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--hover-shadow);
+    }
+
+    .url-result {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 18px;
+      border-radius: 12px;
+      font-size: 15px;
+      color: #e0e6ec;
+      transition: 0.3s;
+      min-height: 60px;
+      width: 70%;
+      margin: 0 auto;
+      backdrop-filter: blur(5px);
+    }
+
+    .download-ext {
+      margin-top: 25px;
+    }
+
+    .btn-download {
+      display: inline-block;
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      color: #001317;
+      font-weight: 700;
+      padding: 12px 24px;
+      border-radius: var(--radius);
+      text-decoration: none;
+      transition: 0.3s;
+    }
+
+    .btn-download:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--hover-shadow);
+    }
+
+    /* ===== EXTRA MOBILE RESPONSIVENESS ===== */
+    @media (max-width: 600px) {
+      .nav-inner {
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      nav.links {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      .home h1 {
+        font-size: 28px;
+      }
+
+      .home p {
+        font-size: 14px;
+      }
+
+      .home .img-mock img {
+        height: auto;
+        width: 90%;
+      }
+
+      .url-check .overlay {
+        padding: 50px 20px;
+      }
+
+      .url-check-box input {
+        width: 100%;
+      }
+
+      .url-check-box button {
+        width: 100%;
+      }
+
+      .stats {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .stat {
+        width: 90%;
+      }
+
+      .attack-img img {
+        width: 180px;
+      }
+
+      footer {
+        font-size: 12px;
+        padding: 30px 10px;
+      }
+    }
+
+    /* ===== RESPONSIVE NAVBAR (Hamburger Menu) ===== */
+    .menu-toggle {
+      display: none;
+      font-size: 28px;
+      color: var(--accent);
+      cursor: pointer;
+      user-select: none;
+      transition: 0.3s;
+    }
+
+    .menu-toggle:hover {
+      color: var(--accent-2);
+    }
+
+    @media (max-width: 800px) {
+      .menu-toggle {
+        display: block;
+      }
+
+      nav.links {
+        position: absolute;
+        top: 70px;
+        right: 0;
+        width: 100%;
+        background: rgba(11, 18, 32, 0.97);
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        flex-direction: column;
+        text-align: center;
+        gap: 0;
+        overflow: hidden;
+        max-height: 0;
+        transition: max-height 0.4s ease;
+      }
+
+      nav.links a {
+        display: block;
+        padding: 16px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        font-size: 16px;
+      }
+
+      nav.links.active {
+        max-height: 250px;
+        /* expanded menu height */
+      }
+    }
+
+    /* ======= Responsive Navbar (Compact & Toggle Close) ======= */
+    .nav-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 32px;
+      position: relative;
+    }
+
+    .menu-toggle {
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      width: 26px;
+      height: 18px;
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+
+    .menu-toggle span {
+      display: block;
+      height: 3px;
+      background: var(--accent);
+      border-radius: 4px;
+      transition: all 0.3s ease;
+    }
+
+    /* Hamburger transforms into X */
+    .menu-toggle.active span:nth-child(1) {
+      transform: rotate(45deg) translate(5px, 5px);
+    }
+
+    .menu-toggle.active span:nth-child(2) {
+      opacity: 0;
+    }
+
+    .menu-toggle.active span:nth-child(3) {
+      transform: rotate(-45deg) translate(5px, -5px);
+    }
+
+    @media (max-width: 800px) {
+      .menu-toggle {
+        display: flex;
+      }
+
+      nav.links {
+        position: absolute;
+        top: 70px;
+        right: 20px;
+        width: 200px;
+        background: rgba(20, 25, 40, 0.97);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 12px;
+        flex-direction: column;
+        align-items: center;
+        overflow: hidden;
+        max-height: 0;
+        opacity: 0;
+        transition: all 0.4s ease;
+        box-shadow: var(--shadow);
+      }
+
+      nav.links.active {
+        max-height: 230px;
+        opacity: 1;
+      }
+
+      nav.links a {
+        padding: 12px 0;
+        width: 100%;
+        text-align: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        font-size: 15px;
+      }
+
+      nav.links a:last-child {
+        border-bottom: none;
+      }
+    }
+
+    /* Chrome Extension button styling */
+    .btn-home {
+      background: linear-gradient(90deg, #00c78a, #3bd0ff);
+      color: #001317;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 15px rgba(59, 208, 255, 0.5);
+      transition: 0.3s;
+      display: inline-block;
+      margin-top: 20px;
+    }
+
+    .btn-home:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 25px rgba(59, 208, 255, 0.8);
+    }
+
+    /* Optional container spacing */
+    .extension-download {
+      margin-top: 25px;
+      text-align: center;
+    }
+
+    /* ===== Get Started Button Style ===== */
+    .btn {
+      display: inline-block;
+      background: linear-gradient(90deg, #00c78a, #3bd0ff);
+      color: white;
+      padding: 12px 28px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: 0.3s ease;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 0 15px rgba(59, 208, 255, 0.5);
+    }
+
+    .btn:hover {
+      background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+      transform: scale(1.05);
+      box-shadow: 0 0 18px rgba(0, 210, 255, 0.6);
+    }
+
+    .explanation-box {
+      background: #f9fafb;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      padding: 15px;
+      margin-top: 20px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .url-check {
+      background: radial-gradient(circle at top left, #0f172a, #1e293b);
+      color: #f8fafc;
+      padding: 80px 20px;
+      text-align: center;
+    }
+
+    .check-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(15px);
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.3);
+      animation: fadeSlide 0.6s ease;
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, #38bdf8, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 700;
+    }
+
+    .url-form {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .url-input {
+  padding: 12px 15px;
+  width: 70%;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  outline: none;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-size: 15px;
+  transition: all 0.3s ease;
+}
+
+/* Focus effect */
+.url-input:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+}
+
+/* Placeholder styling */
+.url-input::placeholder {
+  color: #94a3b8;
+}
+
+/* Responsive (VERY IMPORTANT) */
+@media (max-width: 600px) {
+  .url-input {
+    width: 100%;
+  }
+}
+
+    .predict-btn {
+      background: linear-gradient(90deg, #3b82f6, #06b6d4);
+      color: #fff;
+      padding: 12px 25px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .predict-btn:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+    }
+
+    .url-result {
+      margin-top: 40px;
+      text-align: left;
+    }
+
+    .url-link a {
+      color: #38bdf8;
+      font-weight: 600;
+      text-decoration: none;
+      word-wrap: break-word;
+    }
+
+    .prediction-box {
+      background: rgba(56, 189, 248, 0.1);
+      padding: 15px;
+      border-radius: 10px;
+      margin: 15px 0;
+      font-size: 1.1rem;
+    }
+
+    .confidence {
+      font-size: 0.9rem;
+      color: #a5b4fc;
+    }
+
+    .feature-list {
+      list-style: none;
+      padding: 0;
+      margin-top: 10px;
+    }
+
+    .feature-list li {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      color: #cbd5e1;
+    }
+
+    .explain-image {
+      margin-top: 15px;
+      border-radius: 8px;
+      max-width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .action-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .btn-safe,
+    .btn-risky {
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn-safe {
+      background: linear-gradient(90deg, #16a34a, #22c55e);
+      color: white;
+    }
+
+    .btn-safe:hover {
+      transform: scale(1.05);
+    }
+
+    .btn-risky {
+      background: linear-gradient(90deg, #ef4444, #f97316);
+      color: white;
+    }
+
+    .btn-risky:hover {
+      transform: scale(1.05);
+    }
+
+    .btn-extension {
+      margin-top: 30px;
+      background: linear-gradient(90deg, #6366f1, #8b5cf6);
+      color: white;
+      padding: 12px 30px;
+      border-radius: 8px;
+      display: inline-block;
+      transition: 0.3s;
+    }
+
+    .btn-extension:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+    }
+
+    .fade-in {
+      animation: fadeSlide 0.6s ease;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* === 30 Features Dashboard === */
+    .feature-dashboard {
+      margin-top: 40px;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 25px;
+      border-radius: 14px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 0 15px rgba(0, 255, 255, 0.15);
+    }
+
+    .feature-grid-30 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* === Tooltip === */
+    .tooltip {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .tooltip-text {
+      visibility: hidden;
+      background: rgba(15, 23, 42, 0.95);
+      padding: 10px;
+      width: 260px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #e2e8f0;
+      position: absolute;
+      top: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 12px;
+      z-index: 999;
+    }
+
+    .tooltip:hover .tooltip-text {
+      visibility: visible;
+    }
+
+    /* === Animated Circles === */
+    .circle-wrapper {
+      width: 45px;
+      height: 45px;
+    }
+
+    .circle-wrapper svg {
+      transform: rotate(-90deg);
+    }
+
+    .circle-track {
+      stroke: rgba(255, 255, 255, 0.1);
+      stroke-width: 5;
+      fill: none;
+    }
+
+    .circle-progress {
+      stroke-width: 5;
+      fill: none;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 1s ease;
+    }
+
+    .circle-progress.safe {
+      stroke: #16a34a;
+    }
+
+    .circle-progress.warning {
+      stroke: #fbbf24;
+    }
+
+    .circle-progress.danger {
+      stroke: #ef4444;
+    }
+
+
+
+    .whois-box {
+      margin-top: 30px;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .whois-box h3 {
+      color: #38bdf8;
+      margin-bottom: 12px;
+    }
+
+    .whois-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .whois-item {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+
+    .screenshot-box {
+      margin-top: 20px;
+      padding: 15px;
+      background: #ffffff10;
+      border-radius: 12px;
+      backdrop-filter: blur(5px);
+      border: 1px solid #ddd3;
+      text-align: center;
+    }
+
+    .website-screenshot {
+      width: 100%;
+      max-width: 480px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+      transition: transform 0.2s ease;
+    }
+
+    .website-screenshot:hover {
+      transform: scale(1.03);
+    }
+
+
+
+    /* ============================================
+   PHISHTANK THREAT INTELLIGENCE STYLING
+   ============================================ */
+
+    /* Container */
+    .phishtank-section {
+      margin-top: 25px;
+      padding: 18px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(6px);
+    }
+
+    /* Title */
+    .phishtank-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: #38bdf8;
+      /* cyan-blue */
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Display Box */
+    #phishtankBox {
+      padding: 16px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border-left: 4px solid #3b82f6;
+      transition: 0.3s ease-in-out;
+    }
+
+    /* Box hover glow */
+    #phishtankBox:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transform: translateY(-2px);
+    }
+
+    /* Text inside box */
+    #phishtankBox p {
+      margin: 6px 0;
+      font-size: 15px;
+      color: #e2e8f0;
+    }
+
+    /* Re-check button */
+    .phishtank-btn {
+      padding: 10px 18px;
+      background: linear-gradient(135deg, #3b82f6, #06b6d4);
+      color: white !important;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      margin-bottom: 14px;
+      transition: 0.25s ease;
+    }
+
+    .phishtank-btn:hover {
+      background: linear-gradient(135deg, #2563eb, #0891b2);
+      transform: scale(1.03);
+      box-shadow: 0px 4px 14px rgba(59, 130, 246, 0.4);
+    }
+
+    /* Status badges */
+    .status-bad {
+      color: #ef4444;
+      font-weight: 700;
+    }
+
+    .status-good {
+      color: #22c55e;
+      font-weight: 700;
+    }
+
+    .status-unknown {
+      color: #facc15;
+      font-weight: 700;
+    }
+
+    /* Smooth fade animation */
+    .fade-in {
+      animation: fadeIn 0.65s ease forwards;
+      opacity: 0;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    
+
+.feature-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;   /* perfect circle */
+  display: inline-block;
+}
+
+/* Colors */
+.feature-dot.safe {
+  background-color: #4ade80; /* green */
+}
+
+.feature-dot.warning {
+  background-color: #facc15; /* yellow */
+}
+
+.feature-dot.danger {
+  background-color: #ef4444; /* red */
+}
+
+
+
+
+    
+
+
+    .legend-container {
+  width: 100%;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.legend-box {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  margin-top: 10px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #e5e7eb;
+}
+
+.legend-circle {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* Use exact same colors from your SVG circles */
+.legend-circle.safe {
+  background-color: #4ade80; /* green */
+}
+
+.legend-circle.warning {
+  background-color: #facc15; /* yellow */
+}
+
+.legend-circle.danger {
+  background-color: #ef4444; /* red */
+}
+
+  </style>
+</head>
+
+<body>
+
+
+  <!-- NAVBAR -->
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="logo">
+        <!-- Use Flask's url_for() to load from static/images -->
+        <img src="{{ url_for('static', filename='image/Blue_White_Simple_Cyber_Security_Logo-removebg-preview.png') }}"
+          alt="logo">
+        <span>CyberShield+</span>
+      </div>
+
+      <!-- Hamburger Icon -->
+      <div class="menu-toggle" id="menuToggle">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="links" id="navLinks">
+    <a href="/">Home</a>
+    <a href="#overview">Overview</a>
+    <a href="#features">Features</a>
+    <a href="#faq">FAQ</a>
+
+    
+    <!-- ⭐ NEW BUTTON -->
+    <a href="/phishing_list" style="color:#ef4444; font-weight:600;">
+        Phishing URLs
+    </a>
+</nav>
+
+    </div>
+  </header>
+
+
+
+
+  <!-- HOME SECTION -->
+  <div class="wrap" id="home">
+    <section class="home">
+      <div>
+        <h1>CyberShield+ : Website Attack & Phishing Detection System</h1>
+        <p>Stay ahead of cyber threats with AI that identifies phishing, spoofed domains, and malicious websites the moment they appear.</p>
+        <a href="{{ url_for('auth') }}" class="btn">Get Started</a>
+
+      </div>
+      <div class="img-mock">
+        <img src="{{ url_for('static', filename='Shield.jpg') }}" alt="Shield">
+      </div>
+    </section>
+
+    <section class="url-check" id="url-check">
+      <div class="overlay">
+        <div class="check-container">
+          <h2 class="gradient-text">🔎 Instant URL Safety Check</h2>
+          <p class="subtitle">
+            Enter any website URL below to instantly detect if it’s safe or a phishing attempt.
+          </p>
+
+          <form action="/" method="POST" class="url-form">
+            <input type="text" name="url" placeholder="https://example.com" required class="url-input">
+            <button type="submit" class="predict-btn">Check Safety</button>
+          </form>
+
+          {% if url %}
+          <div class="url-result fade-in">
+            <h3 class="url-link">
+              <a href="{{ url }}" target="_blank">{{ url }}</a>
+            </h3>
+
+            <div id="prediction" class="prediction-box">
+              <span class="score-label">Prediction:</span>
+              <span class="score-value">{{ prediction_text }}</span>
+              <div class="confidence">Confidence: {{ xx }}</div>
+            </div>
+
+            {% if top_features %}
+            <div class="explanation">
+              <h4>🧠 Why this prediction?</h4>
+              <ul class="feature-list">
+                {% for name, value in top_features %}
+                <li>
+                  <strong>{{ name }}</strong>
+                  <span class="impact">({{ "%.3f"|format(value) }})</span>
+                </li>
+                {% endfor %}
+              </ul>
+              <img src="{{ explain_image }}" alt="Feature importance chart" class="explain-image">
+            </div>
+            {% endif %}
+
+            <div class="action-buttons">
+              <button class="btn-safe" id="button1" style="display:none;" onclick="window.open('{{ url }}')">
+                ✅ Continue to Site
+              </button>
+              <button class="btn-risky" id="button2" style="display:none;" onclick="window.open('{{ url }}')">
+                ⚠️ Still Proceed Anyway
+              </button>
+              <button 
+  class="btn-risky" 
+  id="savePhishingBtn" 
+  style="display:none; background:#ef4444;"
+>
+  🚨 Send to CyberShield Database
+</button>
+
+            </div>
+          </div>
+          {% endif %}
+          <!-- Download PDF form -->
+          <!-- Download PDF form -->
+            {% if prediction_text %}
+            <form id="pdfForm" method="POST" action="/download_report" style="display:inline-block;margin-top:12px;">
+              <input type="hidden" name="url" value="{{ url }}">
+              <input type="hidden" name="prediction" value="{{ prediction_text }}">
+              <input type="hidden" name="pred_int" value="{{ 1 if prediction_text=='Phishing' else 0 }}">
+              <input type="hidden" name="prob" value="{{ proba_full }}">
+              <input type="hidden" name="ai_summary" value="{{ ai_summary }}">
+              <input type="hidden" id="features_json" name="features_json" value="">
+
+               <div class="extension-download fade-in">
+              <a href="https://chrome.google.com/webstore" target="_blank" class="btn-extension">
+                ⬇️ Download Chrome Extension
+              </a>
+            </div>
+
+              <button class="btn-extension" id="downloadBtn" type="submit">
+                📄 Download Full Report
+              </button>
+            </form>
+
+
+            {% endif %}
+
+
+            <script>
+              // expose features to JS
+              {% if all_features %}
+              var allFeaturesJSON = {{ all_features | tojson | safe }};
+              {% else %}
+              var allFeaturesJSON = [];
+              {% endif %}
+
+
+              // handle download click
+              document.getElementById("downloadBtn").addEventListener("click", function () {
+
+                // Pack the features for backend
+                document.getElementById("features_json").value =
+                  JSON.stringify(allFeaturesJSON || []);
+
+                const form = document.getElementById("pdfForm");
+
+                // Send to Flask and receive PDF blob
+                fetch("/download_report", {
+                  method: "POST",
+                  body: new FormData(form)
+                })
+                  .then(resp => resp.blob())
+                  .then(blob => {
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = "cybershield_report.pdf";
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                  })
+                  .catch(err => alert("PDF Generation Error: " + err));
+              });
+            </script>
+            {% if ai_summary %}
+            <div class="result-section fade-in" style="margin-top:25px;">
+              <h3 style="font-weight:700; color:#38bdf8;">🧠 AI-Generated Summary</h3>
+
+              <div style="
+        background:rgba(255,255,255,0.08);
+        border-left:5px solid #3b82f6;
+        padding:18px;
+        border-radius:10px;
+        font-size:15px;
+        line-height:1.6;
+        color:#e2e8f0;">
+                {{ ai_summary }}
+              </div>
+            </div>
+            {% endif %}
+
+
+
+
+            {% if all_features %}
+            <div class="feature-dashboard fade-in">
+              <h3 style="text-align:center; margin-bottom:15px; color: #38bdf8;">
+                🧩 Full Feature Breakdown (30 Features)
+              </h3>
+              <!-- ==================== COLOR LEGEND ==================== -->
+<div class="legend-container fade-in">
+  <h3 style="text-align:center; margin-bottom:10px; color:#38bdf8;">
+    🔍 Feature Color Meaning
+  </h3>
+
+  <div class="legend-box">
+    <div class="legend-item">
+      <span class="legend-circle safe"></span>
+      <span class="legend-text">Safe </span>
+    </div>
+
+    <div class="legend-item">
+      <span class="legend-circle warning"></span>
+      <span class="legend-text">Suspicious / Neutral </span>
+    </div>
+
+    <div class="legend-item">
+      <span class="legend-circle danger"></span>
+      <span class="legend-text">Phishing Indicator </span>
+    </div>
+  </div>
+</div>
+<!-- ======================================================= -->
+<div class="feature-grid-30">
+  {% for feature in feature_details %}
+  <div class="feature-item tooltip">
+
+    <div class="feature-dot
+      {% if feature.color == 'green' %} safe
+      {% elif feature.color == 'orange' %} warning
+      {% else %} danger
+      {% endif %}
+    "></div>
+
+    <span class="fname">{{ feature.name }}</span>
+
+    <span class="tooltip-text">
+      {{ feature.explanation }}
+    </span>
+
+  </div>
+  {% endfor %}
+</div>
+
+
+
+
+                
+              </div>
+            </div>
+            {% endif %}
+            {% if whois_info %}
+            <div class="whois-box fade-in">
+              <h3>📇 Domain Information</h3>
+
+              <div class="whois-grid">
+                <div class="whois-item"><strong>Domain:</strong> {{ whois_info.domain }}</div>
+                <div class="whois-item"><strong>Registrar:</strong> {{ whois_info.registrar }}</div>
+                <div class="whois-item"><strong>Creation Date:</strong> {{ whois_info.creation_date }}</div>
+                <div class="whois-item"><strong>Expiration Date:</strong> {{ whois_info.expiration_date }}</div>
+                <div class="whois-item"><strong>Domain Age:</strong> {{ whois_info.domain_age_days }} days</div>
+                <div class="whois-item"><strong>Country:</strong> {{ whois_info.country }}</div>
+                <div class="whois-item"><strong>Organization:</strong> {{ whois_info.org }}</div>
+
+                <div class="whois-item">
+                  <strong>Name Servers:</strong><br>
+                  {% for ns in whois_info.name_servers %}
+                  {{ ns }}<br>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+            {% endif %}
+
+            {% if screenshot_link %}
+            <div class="screenshot-box fade-in" style="margin-top: 25px;">
+              <h3 class="section-title">🌐 Website Preview</h3>
+
+              <div id="screenshot-loader" class="loader"></div>
+
+              <img src="{{ screenshot_link }}" alt="Website Screenshot" class="website-screenshot" id="screenshot-img"
+                onload="document.getElementById('screenshot-loader').style.display='none'"
+                onerror="handleScreenshotError()">
+
+              <p id="screenshot-error" style="display:none;color:#ff6b6b;font-weight:600;margin-top:10px;">
+                ⚠ Unable to load website screenshot.
+              </p>
+            </div>
+
+            {% endif %}
+
+
+          <!-- URLSCAN RESULT BOX (AUTO) -->
+<div id="urlscan-results"
+     class="fade-in"
+     style="margin-top:25px;">
+</div>
+
+
+            <!-- ===========================
+     PHISHTANK THREAT INTEL BLOCK
+     =========================== -->
+            {% if phishtank_info %}
+            <div class="result-section fade-in" style="margin-top:25px;">
+              <h3 style="font-weight:700; color:#38bdf8;">🐟 PhishTank Threat Intelligence</h3>
+
+              <!-- Manual re-check button -->
+              <button class="predict-btn" onclick="checkPhishtank('{{ url }}')" style="margin-bottom:12px;">
+                🔍 Re-check with PhishTank
+              </button>
+
+              <!-- Display Box -->
+              <div id="phishtankBox" style="
+            background:rgba(255,255,255,0.08);
+            padding:18px;
+            border-radius:10px;
+            border-left:4px solid #3b82f6;
+            line-height:1.6;
+            color:#e2e8f0;
+         ">
+
+                <!-- AUTO-LOADED RESULT FROM BACKEND -->
+                <p><b>Status:</b>
+                  {% if phishtank_info.status == 'phishing' %}
+                  <span style="color:#ef4444; font-weight:700;">⚠️ Reported as Phishing</span>
+                  {% elif phishtank_info.status == 'clean' %}
+                  <span style="color:#22c55e; font-weight:700;">✔ Not Reported</span>
+                  {% else %}
+                  <span style="color:#facc15; font-weight:700;">❓ Unknown</span>
+                  {% endif %}
+                </p>
+
+                <p><b>In Database:</b> {{ phishtank_info.in_database }}</p>
+                <p><b>Verified:</b> {{ phishtank_info.verified }}</p>
+                <p><b>PhishTank ID:</b>
+                  {% if phishtank_info.phish_id %}
+                  {{ phishtank_info.phish_id }}
+                  {% else %}
+                  N/A
+                  {% endif %}
+                </p>
+
+                <!-- Hidden raw JSON to include in PDF -->
+                <input type="hidden" id="phishtank_raw" name="phishtank_raw" value='{{ phishtank_info | tojson }}'>
+              </div>
+            </div>
+            {% endif %}
+            <script>
+              function checkPhishtank(url) {
+                const box = document.getElementById("phishtankBox");
+                box.innerHTML = "<b>⏳ Checking PhishTank… Please wait...</b>";
+
+                fetch("/phishtank_lookup", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ url })
+                })
+                  .then(res => res.json())
+                  .then(data => {
+                    // Update hidden input for PDF
+                    document.getElementById("phishtank_raw").value = JSON.stringify(data);
+
+                    // Display results
+                    box.innerHTML = `
+            <p><b>Status:</b> 
+                ${data.status === "phishing"
+                        ? "<span style='color:#ef4444;font-weight:700;'>⚠️ Reported as Phishing</span>"
+                        : data.status === "clean"
+                          ? "<span style='color:#22c55e;font-weight:700;'>✔ Not Reported</span>"
+                          : "<span style='color:#facc15;font-weight:700;'>❓ Unknown</span>"
+                      }
+            </p>
+
+            <p><b>In Database:</b> ${data.in_database}</p>
+            <p><b>Verified:</b> ${data.verified}</p>
+            <p><b>PhishTank ID:</b> ${data.phish_id || "N/A"}</p>
+        `;
+                  })
+                  .catch(err => {
+                    box.innerHTML = "<span style='color:red;'>Error: " + err + "</span>";
+                  });
+              }
+            </script>
+
+
+           
+        </div>
+      </div>
+    </section>
+    <section id="attack-detection" style="margin-top: 40px; text-align: center;">
+      <h2 style="color: #00b4d8;">🔒 Attack Detection</h2>
+      <form id="attackForm" style="margin-top: 15px;">
+        <input type="text" id="urlInput" placeholder="Enter website URL" required
+          style="padding: 10px; width: 300px; border-radius: 5px; border: none; outline: none;" />
+        <button type="submit"
+          style="padding: 10px 20px; background-color: #00b4d8; color: white; border: none; border-radius: 5px; cursor: pointer; margin-left: 10px;">
+          Analyze
+        </button>
+      </form>
+
+      <div id="result"
+        style="margin-top: 25px; background: #1b263b; padding: 15px; border-radius: 10px; width: 80%; max-width: 600px; margin-left: auto; margin-right: auto; white-space: pre-wrap; font-family: monospace; color: #e0e1dd;">
+        Enter a URL to check for potential attacks...
+      </div>
+    </section>
+
+
+
+    {% if xx is defined %}
+    <script>
+      let x = {{ xx }};
+      let percentage = (x * 100).toFixed(2);
+      const prediction = document.getElementById("prediction");
+      if (x >= 0.5) {
+        prediction.innerHTML = `<span style="color: limegreen; font-weight: bold;">✅ This is a legitimate website</span><br>Website is ${percentage}% safe to use.`;
+        document.getElementById("button1").style.display = "inline-block";
+      } else {
+        prediction.innerHTML = `<span style="color: #ff6b6b; font-weight: bold;">⚠️ This is a phishing website</span><br>Website is ${(100 - x * 100).toFixed(2)}% unsafe to use.`;
+        document.getElementById("button2").style.display = "inline-block";
+          document.getElementById("savePhishingBtn").style.display = "inline-block"; // SHOW SAVE BUTTON
+      }
+    </script>
+    {% endif %}
+
+
+    <!-- STATISTICS -->
+    <div class="stats">
+      <div class="stat">
+        <h3>100</h3>
+        <p>Phishing URLs Detected</p>
+      </div>
+      <div class="stat">
+        <h3>95%</h3>
+        <p>Detection Accuracy</p>
+      </div>
+      <div class="stat">
+        <h3>50</h3>
+        <p>Threats Prevented</p>
+      </div>
+    </div>
+
+    <!-- OVERVIEW -->
+    <section class="overview" id="overview">
+      <h2>Attack Overview</h2>
+      <div class="attack-item">
+        <div class="attack-text">
+          <h4>Script / HTML Injection</h4>
+          <p>Malicious JavaScript or HTML that manipulates web content and steals data (XSS attacks).</p>
+        </div>
+        <div class="attack-img">
+          <img src="https://cdn-icons-png.flaticon.com/512/2721/2721265.png" alt="HTML Injection Icon">
+        </div>
+      </div>
+
+      <div class="attack-item">
+        <div class="attack-text">
+          <h4>Suspicious Hosting / IP / ASN Change</h4>
+          <p>Frequent hosting changes may indicate phishing infrastructure.</p>
+        </div>
+        <div class="attack-img">
+          <img src="https://cdn-icons-png.flaticon.com/512/841/841364.png" alt="Hosting Change Icon">
+        </div>
+      </div>
+
+      <div class="attack-item">
+        <div class="attack-text">
+          <h4>TLS / Certificate Problems</h4>
+          <p>Fake or expired SSL/TLS certificates can signal phishing websites.</p>
+        </div>
+        <div class="attack-img">
+          <img src="https://cdn-icons-png.flaticon.com/512/2721/2721328.png" alt="TLS Certificate Icon">
+        </div>
+      </div>
+
+      <div class="attack-item">
+        <div class="attack-text">
+          <h4>Homograph / Unicode Domain Spoofing</h4>
+          <p>Domains that look identical but use Unicode characters (e.g., “аpple.com”).</p>
+        </div>
+        <div class="attack-img">
+          <img src="https://cdn-icons-png.flaticon.com/512/1040/1040229.png" alt="Domain Spoofing Icon">
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="features" id="features">
+      <h2>Core Features</h2>
+      <div class="feature-grid">
+        <div class="feature">
+          <h4>AI Threat Detection</h4>
+          <p>Analyze URLs and HTML content using machine learning instantly.</p>
+        </div>
+        <div class="feature">
+          <h4>Behavioral Analysis</h4>
+          <p>Monitor scripts & network behavior to detect phishing activity.</p>
+        </div>
+        <div class="feature">
+          <h4>DNS Layer Security</h4>
+          <p>Prevent access to malicious domains proactively.</p>
+        </div>
+        <div class="feature">
+          <h4>Incident Reports</h4>
+          <p>Receive detailed reports of detected phishing threats.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq" id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-item">
+        <input type="checkbox" id="faq1">
+        <label for="faq1"><span>What is CyberShield+?</span><span class="toggle">+</span></label>
+        <p class="answer">CyberShield+ is an AI-driven phishing detection system that blocks and reports malicious
+          sites.</p>
+      </div>
+      <div class="faq-item">
+        <input type="checkbox" id="faq2">
+        <label for="faq2"><span>How does CyberShield+ detect phishing websites?</span><span class="toggle">+</span></label>
+        <p class="answer">Our system analyzes multiple factors—URL patterns, domain reputation, SSL certificates, hosting data, JavaScript behavior, and AI-trained features—to identify suspicious websites instantly.</p>
+      </div>
+      <div class="faq-item">
+        <input type="checkbox" id="faq3">
+        <label for="faq3"><span>Is CyberShield+ accurate?</span><span class="toggle">+</span></label>
+        <p class="answer">Yes. The system is trained on large datasets of phishing and legitimate websites, achieving high accuracy in detecting harmful URLs using machine learning models.</p>
+      </div>
+      <div class="faq-item">
+        <input type="checkbox" id="faq4">
+        <label for="faq4"><span>Can this tool detect newly created phishing websites?</span><span class="toggle">+</span></label>
+        <p class="answer">Yes. The AI model analyzes URL structure and domain patterns that are common in new phishing sites, even if they’re not yet reported.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>© 2025 CyberShield+. All Rights Reserved | Phishing Website Detection System</footer>
+
+  <!-- ✅ AJAX + Flask Integration -->
+  <script>
+    const checkBtn = document.getElementById("checkBtn");
+    const urlInput = document.getElementById("urlInput");
+    const resultBox = document.getElementById("resultBox");
+
+    checkBtn.addEventListener("click", async () => {
+      const url = urlInput.value.trim();
+      if (!url) {
+        resultBox.innerHTML = "<p style='color:#ff5757;'>⚠️ Please enter a valid URL.</p>";
+        return;
+      }
+
+      resultBox.innerHTML = `<p>🔍 Analyzing <strong>${url}</strong>...</p>`;
+
+      try {
+        const response = await fetch("/check_url", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url })
+        });
+
+        const data = await response.json();
+
+        if (data.error) {
+          resultBox.innerHTML = `<p style="color:#ff5757;">⚠️ ${data.error}</p>`;
+        } else if (data.result === "phishing") {
+          resultBox.innerHTML = `<p style="color:#ff6b6b;"><strong>${data.message}</strong> (Confidence: ${(1 - data.probability) * 100}%)</p>`;
+        } else {
+          resultBox.innerHTML = `<p style="color:#00ffc8;"><strong>${data.message}</strong> (Confidence: ${data.probability * 100}%)</p>`;
+        }
+
+      } catch (error) {
+        resultBox.innerHTML = `<p style="color:#ff5757;">⚠️ Error checking URL. Please try again later.</p>`;
+      }
+    });
+  </script>
+  <!-- script>
+  (function () {
+    const form = document.getElementById("attackForm");
+    const input = document.getElementById("urlInput");
+    const resultDiv = document.getElementById("result");
+    const analyzeBtn = form.querySelector("button[type='submit']");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const url = input.value && input.value.trim();
+      if (!url) {
+        resultDiv.textContent = "Please enter a URL.";
+        return;
+      }
+
+      // UI: disable while running
+      analyzeBtn.disabled = true;
+      analyzeBtn.style.opacity = 0.6;
+      resultDiv.textContent = "Analyzing... please wait...";
+
+      try {
+        const resp = await fetch("/detect_attacks", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url }),
+        });
+
+        // If backend returned non-2xx, show status and any body text (helps debug HTML errors)
+        if (!resp.ok) {
+          const ct = resp.headers.get("content-type") || "";
+          const bodyText = ct.includes("application/json")
+            ? JSON.stringify(await resp.json(), null, 4)
+            : await resp.text();
+          resultDiv.textContent = `Server returned ${resp.status} ${resp.statusText}\n\n${bodyText}`;
+          return;
+        }
+
+        // If response is JSON, pretty-print it
+        const contentType = resp.headers.get("content-type") || "";
+        if (contentType.includes("application/json")) {
+          const data = await resp.json();
+          resultDiv.textContent = JSON.stringify(data, null, 4);
+        } else {
+          // Not JSON (probably HTML) — show the text so you can inspect it
+          const text = await resp.text();
+          resultDiv.textContent = "Server returned non-JSON response:\n\n" + text.slice(0, 2000);
+        }
+      } catch (err) {
+        resultDiv.textContent = "Network / fetch error: " + String(err);
+      } finally {
+        analyzeBtn.disabled = false;
+        analyzeBtn.style.opacity = 1;
+      }
+    });
+  })();
+</script> -->
+
+
+//======================== OLD ATTACK DETECTION SCRIPT ========================//
+  <!-- <script>
+    document.getElementById("attackForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const url = document.getElementById("urlInput").value.trim();
+      const resultDiv = document.getElementById("result");
+      resultDiv.innerHTML = "<p>🔍 Analyzing... please wait...</p>";
+
+      try {
+        const response = await fetch("http://127.0.0.1:5000/detect_attacks", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url }),
+        });
+
+        const data = await response.json();
+        if (data.error) {
+          resultDiv.innerHTML = `<p style="color:red;">❌ ${data.error}</p>`;
+          return;
+        }
+
+        // --- summary section ---
+        const summary = data.summary || {};
+        let html = `<h2>🛡️ Attack Analysis Result</h2>`;
+        html += `<p><strong>URL:</strong> ${summary.url || url}</p>`;
+
+        if (summary.attack_detected) {
+          html += `<p style="color:red;font-weight:bold;">⚠️ Possible attack indicators found in: ${summary.highlights.join(", ")}</p>`;
+        } else {
+          html += `<p style="color:green;font-weight:bold;">✅ No critical attacks detected</p>`;
+        }
+
+        // --- show details for each module ---
+        html += `<h3>📊 Detailed Module Results</h3><ul>`;
+        for (const [key, val] of Object.entries(data)) {
+          if (key === "summary") continue;
+          html += `<li><b>${key.toUpperCase()}</b>: `;
+
+          if (val.is_homograph || val.is_suspicious || val.is_tls_issue || val.is_xss) {
+            html += `<span style="color:red;">⚠️ Suspicious</span>`;
+          } else {
+            html += `<span style="color:green;">Safe</span>`;
+          }
+
+          if (val.reasons && val.reasons.length > 0) {
+            html += `<ul>`;
+            val.reasons.forEach(r => {
+              html += `<li>${r}</li>`;
+            });
+            html += `</ul>`;
+          }
+          html += `</li>`;
+        }
+        html += `</ul>`;
+
+        resultDiv.innerHTML = html;
+
+      } catch (error) {
+        resultDiv.innerHTML = `<p style="color:red;">Error: ${error}</p>`;
+      }
+    });
+
+    
+
+
+
+
+
+    document.querySelectorAll(".arc-progress").forEach(arc => {
+      const value = Number(arc.getAttribute("data-value"));
+
+      // Convert feature score to percent bar (1=100%, 0=50%, -1=15%)
+      let percent = value === 1 ? 100 : value === 0 ? 55 : 18;
+
+      const length = arc.getTotalLength();
+      arc.style.strokeDasharray = length;
+      arc.style.strokeDashoffset = length;
+
+      setTimeout(() => {
+        arc.style.strokeDashoffset = length - (percent / 100) * length;
+      }, 200);
+    });
+
+
+
+  </script> -->
+
+  <script>
+
+  // ----------------------------
+  // URL VALIDATION FUNCTION
+  // ----------------------------
+  function isValidURL(url) {
+    try {
+      const u = new URL(url);
+      return u.protocol === "http:" || u.protocol === "https:";
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // ----------------------------
+  // ATTACK DETECTION HANDLER
+  // ----------------------------
+  document.getElementById("attackForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const url = document.getElementById("urlInput").value.trim();
+    const resultDiv = document.getElementById("result");
+
+    // --- FRONTEND VALIDATION ---
+    if (!url) {
+      resultDiv.innerHTML = `<p style="color:red;">❌ Please enter a URL.</p>`;
+      return;
+    }
+
+    if (!isValidURL(url)) {
+      resultDiv.innerHTML = `<p style="color:red;">❌ Enter a valid URL starting with http:// or https://</p>`;
+      return;
+    }
+
+    // --- PROCEED WITH ANALYSIS ---
+    resultDiv.innerHTML = "<p>🔍 Analyzing... please wait...</p>";
+
+    try {
+      const response = await fetch("http://127.0.0.1:5000/detect_attacks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url }),
+      });
+
+      const data = await response.json();
+
+      if (data.error) {
+        resultDiv.innerHTML = `<p style="color:red;">❌ ${data.error}</p>`;
+        return;
+      }
+
+      // --- summary section ---
+      const summary = data.summary || {};
+      let html = `<h2>🛡️ Attack Analysis Result</h2>`;
+      html += `<p><strong>URL:</strong> ${summary.url || url}</p>`;
+
+      if (summary.attack_detected) {
+        html += `<p style="color:red;font-weight:bold;">⚠ Possible attack indicators found in: ${summary.highlights.join(", ")}</p>`;
+      } else {
+        html += `<p style="color:green;font-weight:bold;">✅ No critical attacks detected</p>`;
+      }
+
+      // --- details ---
+      html += `<h3>📊 Detailed Module Results</h3><ul>`;
+
+      for (const [key, val] of Object.entries(data)) {
+        if (key === "summary") continue;
+
+        html += `<li><b>${key.toUpperCase()}</b>: `;
+
+        if (val.is_homograph || val.is_suspicious || val.is_tls_issue || val.is_xss) {
+          html += `<span style="color:red;">⚠ Suspicious</span>`;
+        } else {
+          html += `<span style="color:green;">Safe</span>`;
+        }
+
+        if (val.reasons && val.reasons.length > 0) {
+          html += `<ul>`;
+          val.reasons.forEach(r => {
+            html += `<li>${r}</li>`;
+          });
+          html += `</ul>`;
+        }
+
+        html += `</li>`;
+      }
+
+      html += `</ul>`;
+      resultDiv.innerHTML = html;
+
+    } catch (error) {
+      resultDiv.innerHTML = `<p style="color:red;">Error: ${error}</p>`;
+    }
+  });
+
+
+  // ----------------------------
+  // ARC PROGRESS LOGIC
+  // ----------------------------
+  document.querySelectorAll(".arc-progress").forEach(arc => {
+    const value = Number(arc.getAttribute("data-value"));
+
+    // Convert feature score to percent bar (1=100%, 0=55%, -1=18%)
+    let percent = value === 1 ? 100 : value === 0 ? 55 : 18;
+
+    const length = arc.getTotalLength();
+    arc.style.strokeDasharray = length;
+    arc.style.strokeDashoffset = length;
+
+    setTimeout(() => {
+      arc.style.strokeDashoffset = length - (percent / 100) * length;
+    }, 200);
+  });
+
+</script>
+
+  <script>
+    document.getElementById("features_json").value = JSON.stringify([
+      {% for name, val in all_features %}
+    ["{{ name }}", {{ val }}],
+      {% endfor %}
+    ]);
+  </script>
+
+  <script>
+function runURLScan(url) {
+  const box = document.getElementById("urlscan-results");
+  box.innerHTML = "<b>⏳ Running URLScan.io scan… please wait...</b>";
+
+  fetch("/urlscan", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url })
+  })
+  .then(res => res.json())
+  .then(data => {
+
+    /* === If URLScan blocks scanning (banks, gov, Google, etc.) === */
+    if (data.error) {
+      box.innerHTML = `
+        <h3 style="color:#38bdf8;">🔍 URLScan.io Scan Result</h3>
+
+        <p style="color:#facc15; font-weight:600;">
+          ⚠️ This URL cannot be scanned by URLScan.io
+        </p>
+
+        <p style="color:#cbd5e1;">
+          Reason: ${data.error.replace(/"/g, "")}
+        </p>
+
+        <p style="margin-top:10px;">
+          URLScan blocks many protected websites such as:
+        </p>
+
+        <ul style="padding-left:20px; color:#94a3b8;">
+          <li>Government sites (UIDAI, GST, Passport)</li>
+          <li>Banking & financial sites</li>
+          <li>Google, Facebook, Instagram, YouTube</li>
+          <li>Any sensitive login pages</li>
+        </ul>
+
+        <p style="margin-top:10px; color:#38bdf8;">
+          ✔ Other detection modules (AI, WHOIS, PhishTank) still work normally.
+        </p>
+      `;
+      return;
+    }
+
+    /* === Normal success case === */
+    box.innerHTML = `
+      <h3 style="color:#38bdf8;">🔍 URLScan.io Deep Scan Result</h3>
+
+      <p><b>IP:</b> ${data.ip}</p>
+      <p><b>ASN:</b> ${data.asn}</p>
+      <p><b>Country:</b> ${data.country}</p>
+
+      <h4 style="color:#f87171;">⚠️ Malicious Scripts</h4>
+      ${
+        data.malicious_scripts.length
+        ? "<ul>" + data.malicious_scripts.map(s => `<li>${s}</li>`).join("") + "</ul>"
+        : "<p style='color:#22c55e;'>✔ No malicious scripts detected</p>"
+      }
+
+      <h4 style="color:#38bdf8;">🌍 External Hosts</h4>
+      ${
+        data.external_hosts.length
+        ? "<ul>" + data.external_hosts.map(h => `<li>${h}</li>`).join("") + "</ul>"
+        : "No external hosts"
+      }
+
+      <h4 style="color:#facc15;">🔀 Redirect Chain</h4>
+      ${
+        data.redirect_chain.length
+        ? "<ul>" + data.redirect_chain.map(r => `<li>${r}</li>`).join("") + "</ul>"
+        : "No redirects"
+      }
+
+      <a href="${data.full_scan_link}" 
+         target="_blank"
+         style="
+            margin-top:15px;
+            display:inline-block;
+            background:#3b82f6;
+            padding:10px 18px;
+            color:white;
+            border-radius:8px;
+         ">
+         🌐 View Full URLScan Report
+      </a>
+    `;
+  })
+  .catch(err => {
+    box.innerHTML = `
+      <p style="color:red;">❌ Unexpected Error: ${err}</p>
+    `;
+  });
+}
+</script>
+
+{% if url %}
+<script>
+window.onload = function() {
+    runURLScan("{{ url }}");
+};
+</script>
+{% endif %}
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const btn = document.getElementById("savePhishingBtn");
+    if (!btn) return;
+
+    btn.onclick = function () {
+
+        const payload = {
+            url: "{{ url | default('') }}",
+            confidence: "{{ proba_full | default(0) }}",
+            features: {{ all_features | default([]) | tojson }},
+            whois: {{ whois_info | default({}) | tojson }},
+            phishtank: {{ phishtank_info | default({}) | tojson }}
+        };
+
+        fetch("/save_phishing", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(payload)
+        })
+        .then(async res => {
+
+            // If server DID NOT return JSON (HTML error page)
+            const text = await res.text();
+            try {
+                return JSON.parse(text);   // Try parsing JSON
+            } catch (e) {
+                console.error("HTML response instead of JSON:", text);
+                alert("❌ Server Error — check Flask console.");
+                return;
+            }
+        })
+        .then(data => {
+            if (!data) return;
+            alert("✔ " + data.message);
+        })
+        .catch(err => {
+            alert("Error: " + err);
+        });
+
+    };
+});
+</script>
+
+
+</body>
+
+</html>

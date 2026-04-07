@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CyberShield+ — Saved Phishing URLs</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Poppins; background:#0f1724; color:#e6eef6; padding:20px; }
+    .card { background: rgba(17,27,44,0.9); padding:18px; border-radius:10px; max-width:1200px; margin: 8px auto; box-shadow: 0 8px 20px rgba(0,0,0,0.6); }
+    h1 { color:#38bdf8; margin-bottom:8px; }
+    table { width:100%; border-collapse:collapse; margin-top:12px; }
+    th, td { padding:10px; text-align:left; border-bottom:1px solid rgba(255,255,255,0.04); font-size:14px; color:#dbeafe; }
+    th { color:#93c5fd; font-weight:700; }
+    .btn { padding:8px 12px; border-radius:8px; cursor:pointer; border:none; font-weight:600; }
+    .btn-green { background: linear-gradient(90deg,#16a34a,#22c55e); color:#001317; }
+    .btn-red { background: linear-gradient(90deg,#ef4444,#f97316); color:white; }
+    .btn-muted { background:#1f2937; color:#cbd5e1; }
+    .small { font-size:12px; color:#94a3b8; }
+    .actions { display:flex; gap:8px; }
+    .empty { padding:24px; color:#94a3b8; text-align:center; }
+    .status-ok { color:#34d399; font-weight:700; }
+    .status-bad { color:#fb7185; font-weight:700; }
+    .top-bar { display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap; }
+    .search { padding:8px 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.04); background:#0b1220; color:#e6eef6; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="top-bar">
+      <div>
+        <h1>🚨 Saved Phishing URLs</h1>
+        <div class="small">All records stored in <code>phishing_urls</code> collection</div>
+      </div>
+
+      <div style="display:flex; gap:8px; align-items:center;">
+        <input id="q" class="search" placeholder="Search URL / domain / country..." />
+        <button id="refreshBtn" class="btn btn-muted">Refresh</button>
+        <button id="exportCsv" class="btn btn-green">Export CSV</button>
+        <button id="dbCheckBtn" class="btn btn-muted">DB status</button>
+      </div>
+    </div>
+
+    <div id="status" style="margin-top:12px;"></div>
+
+    <div id="tableWrap" style="margin-top:16px;">
+      <table id="resultsTable">
+        <thead>
+          <tr>
+            <th>URL</th>
+            <th>Confidence</th>
+            <th>Country</th>
+            <th>Creation Date</th>
+            <th>Domain Age (days)</th>
+            <th>Saved At</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="resultsBody">
+          <tr><td class="empty" colspan="7">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+<script>
+async function dbStatus() {
+  try {
+    const res = await fetch('/db_status');
+    const j = await res.json();
+    const el = document.getElementById('status');
+    if (j.ok) {
+      el.innerHTML = `<div class="small status-ok">✅ ${j.message}</div>`;
+    } else {
+      el.innerHTML = `<div class="small status-bad">⚠️ ${j.message}</div>`;
+    }
+  } catch (err) {
+    document.getElementById('status').innerHTML = `<div class="small status-bad">⚠️ DB check failed: ${err}</div>`;
+  }
+}
+
+function makeRowHtml(item) {
+  const whois = item.whois || {};
+  const country = whois.country || (item.phishtank && item.phishtank.country) || "N/A";
+  const creation = whois.creation_date || "N/A";
+  const age = whois.domain_age_days || "N/A";
+  const savedAt = item.timestamp ? new Date(item.timestamp).toLocaleString() : "N/A";
+  const confText = (typeof item.confidence === 'number') ? Number(item.confidence).toFixed(3) : item.confidence || "N/A";
+
+  return `
+    <tr data-id="${item._id}">
+      <td style="max-width:300px; word-break:break-word;"><a href="${item.url}" target="_blank" style="color:#93c5fd; text-decoration:none;">${item.url}</a></td>
+      <td>${confText}</td>
+      <td>${country}</td>
+      <td>${creation}</td>
+      <td>${age}</td>
+      <td>${savedAt}</td>
+      <td>
+        <div class="actions">
+         
+          <button class="btn btn-muted" data-action="view">View JSON</button>
+        </div>
+      </td>
+    </tr>
+  `;
+}
+
+async function loadList() {
+  const body = document.getElementById('resultsBody');
+  body.innerHTML = `<tr><td class="empty" colspan="7">Loading...</td></tr>`;
+  try {
+    const res = await fetch('/api/phishing_urls');
+    const data = await res.json();
+    if (!data.ok) {
+      body.innerHTML = `<tr><td class="empty" colspan="7">Error: ${data.error || 'Unknown'}</td></tr>`;
+      return;
+    }
+    let rows = data.rows || [];
+    // simple search filter
+    const q = document.getElementById('q').value.trim().toLowerCase();
+    if (q) {
+      rows = rows.filter(r => {
+        return (r.url && r.url.toLowerCase().includes(q)) ||
+               (r.whois && JSON.stringify(r.whois).toLowerCase().includes(q)) ||
+               (r.phishtank && JSON.stringify(r.phishtank).toLowerCase().includes(q));
+      });
+    }
+    if (rows.length === 0) {
+      body.innerHTML = `<tr><td class="empty" colspan="7">No records found.</td></tr>`;
+      return;
+    }
+    body.innerHTML = rows.map(makeRowHtml).join("");
+    // attach handlers
+    document.querySelectorAll('[data-action="delete"]').forEach(btn => {
+      btn.onclick = async (e) => {
+        const tr = e.target.closest('tr');
+        const id = tr.getAttribute('data-id');
+        if (!confirm('Delete this record?')) return;
+        try {
+          const dres = await fetch('/api/phishing_urls/' + id, { method: 'DELETE' });
+          const jd = await dres.json();
+          if (jd.ok) {
+            tr.remove();
+          } else {
+            alert('Delete failed: ' + (jd.error || jd.message || 'unknown'));
+          }
+        } catch (err) {
+          alert('Network error: ' + err);
+        }
+      };
+    });
+    document.querySelectorAll('[data-action="view"]').forEach(btn => {
+      btn.onclick = (e) => {
+        const tr = e.target.closest('tr');
+        const id = tr.getAttribute('data-id');
+        const rows = data.rows || [];
+        const rec = rows.find(r => r._id === id);
+        if (rec) {
+          alert(JSON.stringify(rec, null, 2));
+        }
+      };
+    });
+  } catch (err) {
+    body.innerHTML = `<tr><td class="empty" colspan="7">Error loading: ${err}</td></tr>`;
+  }
+}
+
+function downloadCSV(rows) {
+  if (!rows || rows.length === 0) {
+    alert('No rows to export');
+    return;
+  }
+  const cols = ['url','confidence','whois.domain','whois.country','whois.creation_date','whois.domain_age_days','timestamp'];
+  const header = ['URL','Confidence','Domain','Country','Creation Date','Domain Age (days)','Saved At'];
+  const csvRows = [ header.join(',') ];
+  rows.forEach(r => {
+    const whois = r.whois || {};
+    const vals = [
+      `"${(r.url||'').replace(/"/g,'""')}"`,
+      r.confidence ?? '',
+      `"${(whois.domain||'').replace(/"/g,'""')}"`,
+      `"${(whois.country||'').replace(/"/g,'""')}"`,
+      `"${(whois.creation_date||'').replace(/"/g,'""')}"`,
+      whois.domain_age_days ?? '',
+      `"${(r.timestamp||'').replace(/"/g,'""')}"`,
+    ];
+    csvRows.push(vals.join(','));
+  });
+  const csv = csvRows.join('\n');
+  const blob = new Blob([csv], {type: 'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'cybershield_phishing_urls.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+document.getElementById('refreshBtn').addEventListener('click', () => loadList());
+document.getElementById('dbCheckBtn').addEventListener('click', () => dbStatus());
+document.getElementById('exportCsv').addEventListener('click', async () => {
+  const res = await fetch('/api/phishing_urls');
+  const data = await res.json();
+  if (!data.ok) {
+    alert('Cannot export: ' + (data.error || 'server error'));
+    return;
+  }
+  downloadCSV(data.rows || []);
+});
+document.getElementById('q').addEventListener('input', () => loadList());
+
+// initial load
+dbStatus();
+loadList();
+</script>
+</body>
+</html>
