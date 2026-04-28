@@ -41,6 +41,3 @@ Website: [cybershield.com](http://localhost:5000)
 
 ---
 
-## 📝 License
-
-MIT License. Free to use and modify.
